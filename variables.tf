@@ -1,6 +1,6 @@
 ## ----------------------------------------------------------------------------
-## Copyright 2020 Cloud Posse, LLC
 ## Copyright 2026 Raring Group LLC
+## Copyright 2020 Cloud Posse, LLC
 ##
 ## Licensed under the Apache License, Version 2.0 (the "License");
 ## you may not use this file except in compliance with the License.
@@ -14,8 +14,7 @@
 ## See the License for the specific language governing permissions and
 ## limitations under the License.
 ##
-## Modified from upstream cloudposse/terraform-aws-ses (0.23.0) by Raring Group LLC:
-## removed the `domain` variable and added IAM user / SSM pass-through variables.
+## Modified from upstream terraform-aws-ses (https://github.com/cloudposse/terraform-aws-ses) by Raring Group LLC.
 ## ----------------------------------------------------------------------------
 
 variable "zone_id" {
