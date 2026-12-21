@@ -1,3 +1,22 @@
+## ----------------------------------------------------------------------------
+## Copyright 2026 Raring Group LLC
+## Copyright 2020 Cloud Posse, LLC
+##
+## Licensed under the Apache License, Version 2.0 (the "License");
+## you may not use this file except in compliance with the License.
+## You may obtain a copy of the License at
+##
+##     http://www.apache.org/licenses/LICENSE-2.0
+##
+## Unless required by applicable law or agreed to in writing, software
+## distributed under the License is distributed on an "AS IS" BASIS,
+## WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+## See the License for the specific language governing permissions and
+## limitations under the License.
+##
+## Modified from upstream terraform-aws-ses (https://github.com/cloudposse/terraform-aws-ses) by Raring Group LLC.
+## ----------------------------------------------------------------------------
+
 /*
 Create SES domain identity and verify it with Route53 DNS records
 */
@@ -81,8 +100,7 @@ resource "aws_iam_user_group_membership" "ses_user" {
 }
 
 module "ses_user" {
-  source     = "registry.terraform.io/SevenPicoForks/iam-system-user/aws"
-  version    = "2.0.2"
+  source     = "git::https://github.com/raringgroup/terraform-aws-iam-system-user.git?ref=v0.1.0"
   context    = module.context.self
   enabled    = module.context.enabled && local.create_user_enabled
   attributes = ["ses", "user"]
