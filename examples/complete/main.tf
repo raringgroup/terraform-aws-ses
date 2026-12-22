@@ -23,12 +23,8 @@ provider "aws" {
   region = var.region
 }
 
-provider "awsutils" {
-  region = var.region
-}
-
 module "vpc" {
-  source = "git::https://github.com/raringgroup/terraform-aws-vpc.git?ref=v0.1.0"
+  source = "git::https://github.com/raringgroup/terraform-aws-vpc.git?ref=v0.1.1"
 
   ipv4_primary_cidr_block = "172.16.0.0/16"
   context                 = module.context.self
