@@ -34,23 +34,37 @@ resource "aws_route53_record" "amazonses_verification_record" {
   name    = "_amazonses.${module.context.domain_name}"
   type    = "TXT"
   ttl     = "600"
-  records = [join("", aws_ses_domain_identity.ses_domain.*.verification_token)]
+  records = [aws_ses_domain_identity.ses_domain[0].verification_token]
+
+  lifecycle {
+    precondition {
+      condition     = var.zone_id != ""
+      error_message = "zone_id is required when verify_domain is true."
+    }
+  }
 }
 
 resource "aws_ses_domain_dkim" "ses_domain_dkim" {
   count = module.context.enabled ? 1 : 0
 
-  domain = join("", aws_ses_domain_identity.ses_domain.*.domain)
+  domain = aws_ses_domain_identity.ses_domain[0].domain
 }
 
 resource "aws_route53_record" "amazonses_dkim_record" {
   count = module.context.enabled && var.verify_dkim ? 3 : 0
 
   zone_id = var.zone_id
-  name    = "${element(aws_ses_domain_dkim.ses_domain_dkim.0.dkim_tokens, count.index)}._domainkey.${module.context.domain_name}"
+  name    = "${aws_ses_domain_dkim.ses_domain_dkim[0].dkim_tokens[count.index]}._domainkey.${module.context.domain_name}"
   type    = "CNAME"
   ttl     = "600"
-  records = ["${element(aws_ses_domain_dkim.ses_domain_dkim.0.dkim_tokens, count.index)}.dkim.amazonses.com"]
+  records = ["${aws_ses_domain_dkim.ses_domain_dkim[0].dkim_tokens[count.index]}.dkim.amazonses.com"]
+
+  lifecycle {
+    precondition {
+      condition     = var.zone_id != ""
+      error_message = "zone_id is required when verify_dkim is true."
+    }
+  }
 }
 
 
@@ -69,7 +83,7 @@ data "aws_iam_policy_document" "ses_policy" {
 
   statement {
     actions   = var.iam_permissions
-    resources = concat(aws_ses_domain_identity.ses_domain.*.arn, var.iam_allowed_resources)
+    resources = concat(aws_ses_domain_identity.ses_domain[*].arn, var.iam_allowed_resources)
   }
 }
 
@@ -86,7 +100,7 @@ resource "aws_iam_group_policy" "ses_group_policy" {
   name  = module.context.id
   group = aws_iam_group.ses_users[0].name
 
-  policy = join("", data.aws_iam_policy_document.ses_policy.*.json)
+  policy = data.aws_iam_policy_document.ses_policy[0].json
 }
 
 resource "aws_iam_user_group_membership" "ses_user" {
@@ -100,12 +114,11 @@ resource "aws_iam_user_group_membership" "ses_user" {
 }
 
 module "ses_user" {
-  source     = "git::https://github.com/raringgroup/terraform-aws-iam-system-user.git?ref=v0.1.0"
+  source     = "git::https://github.com/raringgroup/terraform-aws-iam-system-user.git?ref=v0.1.1"
   context    = module.context.self
   enabled    = module.context.enabled && local.create_user_enabled
   attributes = ["ses", "user"]
 
-  iam_access_key_max_age        = var.iam_access_key_max_age
   create_iam_access_key         = var.create_iam_access_key
   force_destroy                 = var.force_destroy
   inline_policies               = var.inline_policies
@@ -125,6 +138,6 @@ resource "aws_iam_user_policy" "sending_emails" {
   count = local.create_user_enabled && !local.create_group_enabled ? 1 : 0
 
   name   = module.context.id
-  policy = join("", data.aws_iam_policy_document.ses_policy.*.json)
+  policy = data.aws_iam_policy_document.ses_policy[0].json
   user   = module.ses_user.user_name
 }
